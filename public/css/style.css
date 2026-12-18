@@ -73,11 +73,12 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; }
 .empty { background: var(--surface); padding: 32px; border-radius: var(--radius); text-align: center; color: var(--muted); }
 
 /* Карточки списка */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
 .card, .detail, .form, .login, .result, .error-page {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
 }
 .card { display: flex; flex-direction: column; }
+.card, .detail { overflow-wrap: anywhere; }
 .card h2 { margin: 10px 0 6px; }
 .card h2 a { color: var(--text); text-decoration: none; }
 .card h2 a:hover { color: var(--accent); }
@@ -95,10 +96,10 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; }
 
 /* Детальная страница */
 .detail h1 { margin: 12px 0 18px; }
-.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 0 0 20px; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 0 0 20px; }
 .detail-grid div { background: var(--bg); border-radius: 10px; padding: 10px 14px; }
 .detail-grid dt { font-size: 13px; color: var(--muted); }
-.detail-grid dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
+.detail-grid dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .description { white-space: pre-line; margin: 0; }
 .meter { display: inline-block; width: 80px; height: 8px; background: var(--line); border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
 .meter span { display: block; height: 100%; background: var(--accent); }

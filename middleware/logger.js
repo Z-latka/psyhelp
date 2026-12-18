@@ -5,7 +5,7 @@ const MAX_URL_IN_LOG = require('../config/limits').request.maxUrlInLog;
 const shortUrl = (url) => (url.length > MAX_URL_IN_LOG ? `${url.slice(0, MAX_URL_IN_LOG)}…(${url.length} симв.)` : url);
 
 // Логирующее middleware: метод, URL и время запроса пишутся в консоль и в файл logs/requests.log.
-// Если файла/папки нет — они создаются; если записать невозможно — ошибка уходит в next(err) → страница 500.
+// Только маршруты, работающие с хранилищем, ждут записи в журнал.
 function logger(req, res, next) {
   const startedAt = new Date();
   const start = process.hrtime.bigint();
@@ -18,12 +18,17 @@ function logger(req, res, next) {
     console.log(`[${time}] ${req.method} ${url} -> ${res.statusCode} (${ms.toFixed(1)} мс)`);
   });
 
-  try {
-    appendLine(REQUEST_LOG, `[${startedAt.toISOString()}] ${req.method} ${url} ip=${req.ip}`);
-  } catch (err) {
-    return next(err);
-  }
+  req.requestLogError = appendLine(REQUEST_LOG, `[${startedAt.toISOString()}] ${req.method} ${url} ip=${req.ip}`)
+    .catch((err) => {
+      console.error(`[журнал недоступен] ${err.message}`);
+      return err;
+    });
   next();
 }
 
-module.exports = logger;
+async function requireRequestLog(req, res, next) {
+  const err = await req.requestLogError;
+  next(err);
+}
+
+module.exports = { logger, requireRequestLog };

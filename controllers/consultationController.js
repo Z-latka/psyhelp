@@ -61,9 +61,8 @@ function renderForm(res, { values = {}, errors = {} } = {}, status = 200) {
   });
 }
 
-// Форма добавления (данные перечитываются, чтобы сбой файла был виден сразу)
-exports.showForm = async (req, res) => {
-  await Consultation.load();
+// Форма добавления открывается без чтения хранилища.
+exports.showForm = (req, res) => {
   renderForm(res, { values: { anxietyLevel: '5', duration: '45', format: 'chat' } });
 };
 
@@ -73,7 +72,6 @@ exports.create = async (req, res) => {
   const result = validateConsultation(req.body);
 
   if (!result.isValid) {
-    await Consultation.load();
     return renderForm(res, { values: result.values, errors: result.errors }, 422);
   }
 

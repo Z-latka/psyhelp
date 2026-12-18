@@ -85,7 +85,7 @@ function fallbackHtml(e, errorId) {
 // 1) логирование в консоль (всегда работает) и в файл (сбой игнорируется);
 // 2) рендер 500.ejs; 3) при ошибке рендера — запасной HTML.
 // eslint-disable-next-line no-unused-vars
-function errorHandler(err, req, res, next) {
+async function errorHandler(err, req, res, next) {
   const e = toUserError(err);
   const errorId = crypto.randomBytes(4).toString('hex').toUpperCase();
   const time = new Date();
@@ -96,7 +96,7 @@ function errorHandler(err, req, res, next) {
   const line = `[${time.toISOString()}] #${errorId} ${e.status} ${req.method} ${req.originalUrl.slice(0, 300)} | ${e.message}${tech ? ` | ${tech}` : ''}`;
   console.error(`ОШИБКА ${line}`);
   if (e.status >= 500 && cause && cause.stack) console.error(cause.stack);
-  const logged = appendLineSafe(ERROR_LOG, line);
+  const logged = await appendLineSafe(ERROR_LOG, line);
 
   if (res.headersSent) return req.socket.destroy();
 

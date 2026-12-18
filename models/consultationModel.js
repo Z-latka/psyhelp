@@ -55,4 +55,4 @@ function create(data) {
 
 store.init();
 
-module.exports = { getAll, getByOwner, getById, getNicknames, create, load: store.all };
+module.exports = { getAll, getByOwner, getById, getNicknames, create };

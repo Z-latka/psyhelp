@@ -4,7 +4,7 @@ const express = require('express');
 // Ограничения из config/limits.json загружаются первыми: при ошибке в файле сервер не стартует
 const limits = require('./config/limits');
 
-const logger = require('./middleware/logger');
+const { logger } = require('./middleware/logger');
 const { authenticate } = require('./middleware/auth');
 const viewLocals = require('./middleware/viewLocals');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandlers');
@@ -18,12 +18,10 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
 
-// Статика: подключается первой, чтобы CSS отдавался даже при сбое журнала
-// (тогда страница 500 будет оформлена, а не «текст на чёрном фоне»)
+// Статические файлы отдаются до обработки маршрутов.
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Кастомные middleware: имитация авторизации и общие данные для шаблонов.
-// Подключаются ДО логгера: если логгер упадёт, у страницы 500 уже будут user и хелперы
+// Авторизация и общие данные для шаблонов.
 app.use(authenticate);
 app.use(viewLocals);
 
