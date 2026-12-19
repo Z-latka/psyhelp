@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './auth';
-import { directions } from './directions';
+import { getDirections } from './directions';
+import { usePreferences } from './preferences';
+import { PlanToggle } from './planPage';
 
 function useTitle(title) {
+  const { copy } = usePreferences();
   useEffect(() => {
-    document.title = title + ' — Тихая гавань';
-  }, [title]);
+    document.title = title + ' — ' + copy.brand;
+  }, [title, copy.brand]);
 }
 
 function DirectionCards({ heading: Heading = 'h2' }) {
+  const { copy, language } = usePreferences();
+  const directions = getDirections(language);
   return (
     <div className="card-grid">
       {directions.map((direction) => (
@@ -17,7 +22,7 @@ function DirectionCards({ heading: Heading = 'h2' }) {
           <span className={'direction-icon ' + direction.tone} aria-hidden="true">{direction.icon}</span>
           <Heading>{direction.title}</Heading>
           <p>{direction.summary}</p>
-          <span className="card-link">Подробнее <span aria-hidden="true">→</span></span>
+          <span className="card-link">{copy.details} <span aria-hidden="true">→</span></span>
         </Link>
       ))}
     </div>
@@ -25,14 +30,15 @@ function DirectionCards({ heading: Heading = 'h2' }) {
 }
 
 export function Home() {
-  useTitle('Главная');
+  const { copy } = usePreferences();
+  useTitle(copy.home);
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1>Тихая гавань</h1>
-          <p>Каталог направлений психологической поддержки. Здесь можно выбрать близкую тему и посмотреть, какие вопросы к ней относятся.</p>
-          <Link className="button primary" to="/catalog">Открыть каталог <span aria-hidden="true">→</span></Link>
+          <h1>{copy.brand}</h1>
+          <p>{copy.hero}</p>
+          <Link className="button primary" to="/catalog">{copy.openCatalog} <span aria-hidden="true">→</span></Link>
         </div>
         <div className="harbor" aria-hidden="true">
           <span className="sun" /><span className="shore rear" /><span className="shore front" />
@@ -40,7 +46,7 @@ export function Home() {
         </div>
       </section>
       <section className="home-catalog">
-        <h2>Направления</h2>
+        <h2>{copy.directions}</h2>
         <DirectionCards heading="h3" />
       </section>
     </>
@@ -48,12 +54,13 @@ export function Home() {
 }
 
 export function Catalog() {
-  useTitle('Каталог');
+  const { copy } = usePreferences();
+  useTitle(copy.catalog);
   return (
     <section>
       <div className="page-intro">
-        <h1>Каталог направлений</h1>
-        <p>Выбери тему, чтобы открыть карточку с описанием и примерами вопросов.</p>
+        <h1>{copy.catalogTitle}</h1>
+        <p>{copy.catalogIntro}</p>
       </div>
       <DirectionCards />
     </section>
@@ -62,45 +69,52 @@ export function Catalog() {
 
 export function Details() {
   const { id } = useParams();
-  const direction = directions.find((item) => item.id === id);
-  useTitle(direction?.title || 'Направление не найдено');
+  const { copy, language } = usePreferences();
+  const direction = getDirections(language).find((item) => item.id === id);
+  useTitle(direction?.title || copy.directionNotFound);
 
-  if (!direction) return <NotFound heading="Направление не найдено" />;
+  if (!direction) return <NotFound heading={copy.directionNotFound} />;
 
   return (
     <section className="narrow">
-      <Link className="back" to="/catalog">← Все направления</Link>
+      <Link className="back" to="/catalog">← {copy.allDirections}</Link>
       <div className="surface detail">
         <span className={'direction-icon ' + direction.tone} aria-hidden="true">{direction.icon}</span>
         <h1>{direction.title}</h1>
         <p>{direction.description}</p>
-        <h2>Темы для обсуждения</h2>
+        <h2>{copy.discussionTopics}</h2>
         <ul className="topics">{direction.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+        <PlanToggle id={id} />
       </div>
     </section>
   );
 }
 
 export function About() {
-  useTitle('О проекте');
+  const { copy } = usePreferences();
+  useTitle(copy.about);
   return (
     <section className="narrow">
       <div className="surface detail">
-        <h1>О проекте</h1>
-        <p>«Тихая гавань» — учебный проект о психологической поддержке. Каталог знакомит с темами, которые могут стать отправной точкой для разговора.</p>
-        <h2>Что доступно в приложении</h2>
-        <p>Карточки направлений открываются из каталога. Для входа в учебный кабинет достаточно псевдонима. Приложение хранит его в текущей вкладке браузера.</p>
-        <Link className="button primary" to="/catalog">Посмотреть направления</Link>
+        <h1>{copy.about}</h1>
+        <p>{copy.aboutIntro}</p>
+        <h2>{copy.aboutFeatures}</h2>
+        <p>{copy.aboutExplanation}</p>
+        <div className="actions">
+          <Link className="button primary" to="/catalog">{copy.toCatalog}</Link>
+          <Link className="button secondary" to="/state-demo">{copy.stateDemo}</Link>
+        </div>
       </div>
     </section>
   );
 }
 
 export function Login() {
-  useTitle('Вход');
+  const { copy } = usePreferences();
+  useTitle(copy.loginTitle);
   const { nickname, signIn } = useAuth();
   const [value, setValue] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   const { state } = useLocation();
   const navigate = useNavigate();
   const fromDashboard = state?.from === '/dashboard';
@@ -110,7 +124,7 @@ export function Login() {
   function submit(event) {
     event.preventDefault();
     if (!signIn(value)) {
-      setError('Введи псевдоним.');
+      setError(true);
       return;
     }
     navigate('/dashboard', { replace: true });
@@ -118,45 +132,48 @@ export function Login() {
 
   return (
     <section className="surface auth-panel">
-      <h1>Вход в кабинет</h1>
-      <p>{fromDashboard ? 'Введи псевдоним, чтобы открыть личный кабинет.' : 'Для учебного входа достаточно псевдонима.'}</p>
+      <h1>{copy.loginTitle}</h1>
+      <p>{fromDashboard ? copy.loginRequired : copy.loginIntro}</p>
       <form onSubmit={submit}>
-        <label htmlFor="nickname">Псевдоним</label>
+        <label htmlFor="nickname">{copy.nickname}</label>
         <input id="nickname" autoComplete="off" maxLength={40} value={value}
           aria-invalid={Boolean(error)} aria-describedby={error ? 'nickname-error' : undefined}
-          onChange={(event) => { setValue(event.target.value); setError(''); }} />
-        {error && <p className="error" id="nickname-error" role="alert">{error}</p>}
-        <button className="button primary">Войти</button>
+          onChange={(event) => { setValue(event.target.value); setError(false); }} />
+        {error && <p className="error" id="nickname-error" role="alert">{copy.nicknameError}</p>}
+        <button className="button primary">{copy.login}</button>
       </form>
     </section>
   );
 }
 
 export function Dashboard() {
-  useTitle('Личный кабинет');
+  const { copy } = usePreferences();
+  useTitle(copy.dashboardTitle);
   const { nickname } = useAuth();
   return (
     <section className="narrow">
       <div className="surface detail">
-        <h1>Личный кабинет</h1>
-        <p>Привет, <strong>{nickname}</strong>!</p>
-        <p>Ты вошёл в учебный кабинет. Псевдоним сохранится при обновлении страницы в этой вкладке.</p>
-        <Link className="button primary" to="/catalog">Перейти в каталог</Link>
+        <h1>{copy.dashboardTitle}</h1>
+        <p>{copy.hello} <strong>{nickname}</strong>!</p>
+        <p>{copy.dashboardIntro}</p>
+        <Link className="button primary" to="/plan">{copy.plan}</Link>
       </div>
     </section>
   );
 }
 
-export function NotFound({ heading = 'Страница не найдена' }) {
-  useTitle(heading);
+export function NotFound({ heading }) {
+  const { copy } = usePreferences();
+  const title = heading ?? copy.notFound;
+  useTitle(title);
   return (
     <section className="surface not-found">
       <p className="status-code">404</p>
-      <h1>{heading}</h1>
-      <p>Проверь адрес или выбери направление из каталога.</p>
+      <h1>{title}</h1>
+      <p>{copy.notFoundHelp}</p>
       <div className="actions">
-        <Link className="button primary" to="/catalog">В каталог</Link>
-        <Link className="button secondary" to="/">На главную</Link>
+        <Link className="button primary" to="/catalog">{copy.toCatalog}</Link>
+        <Link className="button secondary" to="/">{copy.toHome}</Link>
       </div>
     </section>
   );
