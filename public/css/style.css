@@ -147,3 +147,20 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
 .auth-grid .form h2 { margin: 0; font-size: 1.15rem; }
 .access-code { font-size: 2rem; letter-spacing: .15em; padding: 14px 18px; border: 2px dashed var(--muted); border-radius: 10px; text-align: center; user-select: all; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #142321;
+  --surface: #203430;
+  --text: #edf6f1;
+  --muted: #bed0ca;
+  --line: #48635c;
+  --accent: #85d9b8;
+  --accent-dark: #a7eacb;
+  --accent-soft: #2b4840;
+  --danger: #ffaba2;
+  --danger-soft: #482b2c;
+}
+[data-theme="dark"] .btn:not(.btn-ghost) { color: #142321; }
+[data-theme="dark"] :is(input, select, textarea) { background: var(--surface); color: var(--text); }
+.header-inner, .nav { flex-wrap: wrap; }

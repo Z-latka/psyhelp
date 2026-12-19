@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Requests } from './Requests';
+import { useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './auth';
 import { getDirections } from './directions';
 import { usePreferences } from './preferences';
@@ -30,6 +31,7 @@ function DirectionCards({ heading: Heading = 'h2' }) {
 }
 
 export function Home() {
+  const en = usePreferences().language === 'en';
   const { copy } = usePreferences();
   useTitle(copy.home);
   return (
@@ -45,6 +47,7 @@ export function Home() {
           <span className="water one" /><span className="water two" /><span className="water three" />
         </div>
       </section>
+      <Requests english={en} />
       <section className="home-catalog">
         <h2>{copy.directions}</h2>
         <DirectionCards heading="h3" />
@@ -68,6 +71,7 @@ export function Catalog() {
 }
 
 export function Details() {
+  const en = usePreferences().language === 'en';
   const { id } = useParams();
   const { copy, language } = usePreferences();
   const direction = getDirections(language).find((item) => item.id === id);
@@ -86,6 +90,7 @@ export function Details() {
         <ul className="topics">{direction.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
         <PlanToggle id={id} />
       </div>
+      <Requests direction={id} english={en} />
     </section>
   );
 }
@@ -110,43 +115,32 @@ export function About() {
 }
 
 export function Login() {
-  const { copy } = usePreferences();
-  useTitle(copy.loginTitle);
-  const { nickname, signIn } = useAuth();
-  const [value, setValue] = useState('');
-  const [error, setError] = useState(false);
-  const { state } = useLocation();
+  const en = usePreferences().language === 'en';
+  const { nickname } = useAuth();
   const navigate = useNavigate();
-  const fromDashboard = state?.from === '/dashboard';
-
-  if (nickname) return <Navigate to="/dashboard" replace />;
-
-  function submit(event) {
-    event.preventDefault();
-    if (!signIn(value)) {
-      setError(true);
-      return;
-    }
-    navigate('/dashboard', { replace: true });
-  }
+  useTitle(en ? 'Sign in' : 'Вход');
+  useEffect(() => {
+    if (nickname) navigate('/dashboard', { replace: true });
+  }, [nickname, navigate]);
 
   return (
     <section className="surface auth-panel">
-      <h1>{copy.loginTitle}</h1>
-      <p>{fromDashboard ? copy.loginRequired : copy.loginIntro}</p>
-      <form onSubmit={submit}>
-        <label htmlFor="nickname">{copy.nickname}</label>
-        <input id="nickname" autoComplete="off" maxLength={40} value={value}
-          aria-invalid={Boolean(error)} aria-describedby={error ? 'nickname-error' : undefined}
-          onChange={(event) => { setValue(event.target.value); setError(false); }} />
-        {error && <p className="error" id="nickname-error" role="alert">{copy.nicknameError}</p>}
-        <button className="button primary">{copy.login}</button>
+      <h1>{en ? 'Sign in' : 'Вход в кабинет'}</h1>
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="/dashboard" />
+        <label htmlFor="nickname">{en ? 'Nickname' : 'Псевдоним'}</label>
+        <input id="nickname" name="nickname" autoComplete="username" required maxLength={30} />
+        <label htmlFor="code">{en ? 'Access code' : 'Код доступа'}</label>
+        <input id="code" name="code" type="password" autoComplete="current-password" required maxLength={9} />
+        <button className="button primary">{en ? 'Sign in' : 'Войти'}</button>
+        <a href="/account?next=/dashboard">{en ? 'Register' : 'Получить псевдоним и код'}</a>
       </form>
     </section>
   );
 }
 
 export function Dashboard() {
+  const en = usePreferences().language === 'en';
   const { copy } = usePreferences();
   useTitle(copy.dashboardTitle);
   const { nickname } = useAuth();
@@ -155,9 +149,9 @@ export function Dashboard() {
       <div className="surface detail">
         <h1>{copy.dashboardTitle}</h1>
         <p>{copy.hello} <strong>{nickname}</strong>!</p>
-        <p>{copy.dashboardIntro}</p>
         <Link className="button primary" to="/plan">{copy.plan}</Link>
       </div>
+      <Requests mine english={en} />
     </section>
   );
 }

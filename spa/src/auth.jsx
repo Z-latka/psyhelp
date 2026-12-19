@@ -1,45 +1,32 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext(null);
-const storageKey = 'psyhelp-pz23-nickname';
-
-function readNickname() {
-  try {
-    return sessionStorage.getItem(storageKey)?.trim().slice(0, 40) || '';
-  } catch {
-    return '';
-  }
-}
 
 export function AuthProvider({ children }) {
-  const [nickname, setNickname] = useState(readNickname);
-
-  function signIn(value) {
-    const name = value.trim().slice(0, 40);
-    if (!name) return false;
-    setNickname(name);
-    try {
-      sessionStorage.setItem(storageKey, name);
-    } catch {
-      // Если хранилище недоступно, вход действует до обновления страницы.
+  const [nickname, setNickname] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const response = await fetch('/site/session', { signal: controller.signal });
+        if (!response.ok) throw new Error();
+        setNickname((await response.json()).nickname);
+      } catch {
+        if (!controller.signal.aborted) setNickname('');
+      }
     }
-    return true;
-  }
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
 
-  function signOut() {
-    setNickname('');
-    try {
-      sessionStorage.removeItem(storageKey);
-    } catch {
-      // Состояние в памяти уже очищено.
-    }
-  }
-
-  return (
-    <AuthContext.Provider value={{ nickname, signIn, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  if (nickname === null) return <p role="status">Загрузка…</p>;
+  return <AuthContext.Provider value={{ nickname }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

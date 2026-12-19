@@ -30,13 +30,13 @@
       <article class="card">
         <div class="card-top">
           <span class="tag tag-<%= item.category %>"><%= categoryLabel(item.category) %></span>
-          <span class="level" title="Уровень тревоги">Тревога: <%= item.anxietyLevel %>/10</span>
+          <% if (item.format) { %><span class="level" title="Уровень тревоги">Тревога: <%= item.anxietyLevel %>/10</span><% } %>
         </div>
         <h2><a href="/item/<%= item.id %>"><%= item.title %></a></h2>
         <p class="excerpt"><%= item.description.length > 140 ? item.description.slice(0, 140) + '…' : item.description %></p>
         <dl class="meta">
           <div><dt>Псевдоним</dt><dd><%= item.nickname %></dd></div>
-          <div><dt>Формат</dt><dd><%= formatLabel(item.format) %>, <%= item.duration %> мин</dd></div>
+          <% if (item.format) { %><div><dt>Формат</dt><dd><%= formatLabel(item.format) %>, <%= item.duration %> мин</dd></div><% } %>
           <div><dt>Создано</dt><dd class="mono"><%= formatDate(item.createdAt) %></dd></div>
         </dl>
         <a class="link-more" href="/item/<%= item.id %>">Подробнее →</a>

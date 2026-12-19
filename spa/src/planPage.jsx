@@ -1,3 +1,4 @@
+import { categoryFor } from './Requests';
 import { memo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getDirections } from './directions';
@@ -62,7 +63,12 @@ export function PlanPage() {
             const { title } = directions.find((item) => item.id === id);
             return (
               <article className="surface plan-row" key={id}>
-                <h2><Link to={'/catalog/' + id}>{title}</Link></h2>
+                <div className="plan-direction">
+                  <h2><Link to={'/catalog/' + id}>{title}</Link></h2>
+                  <a href={'/add?category=' + categoryFor(id)}>
+                    {language === 'en' ? 'New request' : 'Создать обращение'}
+                  </a>
+                </div>
                 <div className="quantity">
                   <button type="button" className="button secondary" disabled={sessions === 1}
                     aria-label={copy.less} onClick={() => dispatch({ type: 'CHANGE_SESSIONS', id, delta: -1 })}>−</button>

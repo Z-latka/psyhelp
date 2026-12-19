@@ -2,6 +2,14 @@ const Consultation = require('../models/consultationModel');
 const { validateConsultation, LIMITS } = require('../validators/consultationValidator');
 const { CATEGORIES, FORMATS } = require('../utils/helpers');
 
+// Публичные карточки для React. Токен управления API остаётся на сервере.
+exports.summary = async (req, res) => {
+  const items = await Consultation.getAll();
+  res.set('Cache-Control', 'no-store').json(items.map(({ id, title, status, category, ownerId }) => ({
+    id, title, status, category, mine: req.user.isAuth && req.user.id === ownerId,
+  })));
+};
+
 // Главная: список обращений с фильтром по направлению
 exports.list = async (req, res) => {
   const category = typeof req.query.category === 'string' ? req.query.category : '';
@@ -15,7 +23,7 @@ exports.list = async (req, res) => {
     total: all.length,
     categories: CATEGORIES,
     selectedCategory: CATEGORIES[category] ? category : '',
-    filterAction: '/',
+    filterAction: '/consultations',
   });
 };
 
@@ -63,10 +71,10 @@ function renderForm(res, { values = {}, errors = {} } = {}, status = 200) {
 
 // Форма добавления открывается без чтения хранилища.
 exports.showForm = (req, res) => {
-  renderForm(res, { values: { anxietyLevel: '5', duration: '45', format: 'chat' } });
+  renderForm(res, { values: { category: Object.hasOwn(CATEGORIES, req.query.category) ? req.query.category : '', anxietyLevel: '5', duration: '45', format: 'chat' } });
 };
 
-// Обработка формы: при ошибках — форма с сообщениями (422), иначе сохранение в файл.
+// Обработка формы: при ошибках — форма с сообщениями (422), иначе сохранение в общий массив.
 // Автор (ownerId, nickname) берётся из сессии, а не из формы
 exports.create = async (req, res) => {
   const result = validateConsultation(req.body);

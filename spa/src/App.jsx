@@ -1,6 +1,6 @@
-import { startTransition, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
-  Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate,
+  Link, NavLink, Navigate, Outlet, Route, Routes, useLocation,
 } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Home, Catalog, Details, About, Login, Dashboard, NotFound } from './pages';
@@ -24,24 +24,16 @@ function PreferencesControls() {
 }
 
 function Layout() {
-  const { nickname, signOut } = useAuth();
+  const { nickname } = useAuth();
   const { copy } = usePreferences();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const en = usePreferences().language === 'en';
   const content = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     content.current?.focus({ preventScroll: true });
   }, [pathname]);
-
-  function leave() {
-    // Меняем сессию и маршрут вместе, чтобы защита кабинета не перебила выход.
-    startTransition(() => {
-      signOut();
-      navigate('/', { replace: true });
-    });
-  }
 
   return (
     <div className="shell">
@@ -55,13 +47,15 @@ function Layout() {
             <NavLink to="/" end>{copy.home}</NavLink>
             <NavLink to="/catalog">{copy.catalog}</NavLink>
             <NavLink to="/plan"><PlanLabel /></NavLink>
+            <a href="/consultations">{en ? 'Requests' : 'Обращения'}</a>
+            <a href="/tests">{en ? 'Tests' : 'Тесты'}</a>
             <NavLink to="/about">{copy.about}</NavLink>
             <NavLink to="/dashboard">{copy.dashboard}</NavLink>
           </nav>
           <div className="account">
             <PreferencesControls />
             {nickname ? (
-              <button className="button secondary" onClick={leave}>{copy.logout}</button>
+              <a className="button secondary" href="/logout">{copy.logout}</a>
             ) : (
               <NavLink className="button secondary" to="/login">{copy.login}</NavLink>
             )}

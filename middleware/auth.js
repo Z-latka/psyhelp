@@ -37,7 +37,7 @@ function authenticate(req, res, next) {
 function requireAuth(req, res, next) {
   if (req.user && req.user.isAuth) return next();
   const back = req.originalUrl.length <= 200 ? req.originalUrl : '/';
-  res.redirect(`/login?next=${encodeURIComponent(back)}`);
+  res.redirect(`/account?next=${encodeURIComponent(back)}`);
 }
 
 // Обратная защита: вошедшему пользователю не нужны страницы входа/регистрации

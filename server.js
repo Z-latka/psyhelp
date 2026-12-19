@@ -22,6 +22,9 @@ app.disable('x-powered-by');
 // Статические файлы отдаются до обработки маршрутов.
 app.use(express.static(path.join(__dirname, 'public')));
 
+const client = path.join(__dirname, 'spa', 'dist');
+app.use('/assets', express.static(path.join(client, 'assets')));
+
 // Авторизация и общие данные для шаблонов.
 app.use(authenticate);
 app.use(viewLocals);
@@ -37,6 +40,10 @@ app.use(express.json({ limit: bodyLimit }));
 
 // Маршруты приложения
 app.use('/', routes);
+
+// Прямое открытие клиентских маршрутов и обновление страницы.
+app.get(['/', '/catalog', '/catalog/*', '/login', '/dashboard', '/about', '/unknown', '/state-demo', '/plan'],
+  (req, res) => res.sendFile(path.join(client, 'index.html')));
 
 // Обработка ошибок: 404 и 500 строго после всех маршрутов
 app.use(notFoundHandler);

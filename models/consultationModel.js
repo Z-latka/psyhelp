@@ -1,35 +1,27 @@
-const path = require('path');
-const { createStore } = require('../utils/jsonStore');
+const { store, viewRecord, topicIdFor } = require('./apiStore');
 
-// Обращения хранятся в массиве в памяти; источник и резервная копия — data/consultations.json
-const store = createStore({
-  file: path.join(__dirname, '..', 'data', 'consultations.json'),
-  name: 'обращения',
-  isValidRecord: (c) => c && typeof c === 'object'
-    && Number.isInteger(c.id) && typeof c.title === 'string' && typeof c.nickname === 'string'
-    && typeof c.description === 'string' && typeof c.createdAt === 'string',
-});
+const all = () => store.list('consultations').map(viewRecord);
 
 const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 
 // Список (новые сверху)
 async function getAll() {
-  return (await store.all()).sort(byNewest);
+  return all().sort(byNewest);
 }
 
 // Обращения конкретного пользователя
 async function getByOwner(ownerId) {
-  return (await store.all()).filter((c) => c.ownerId === ownerId).sort(byNewest);
+  return all().filter((c) => c.ownerId === ownerId).sort(byNewest);
 }
 
 // Поиск по id
 async function getById(id) {
-  return (await store.all()).find((c) => c.id === id) || null;
+  return all().find((c) => c.id === id) || null;
 }
 
 // Псевдонимы авторов старых обращений (считаются занятыми при регистрации)
 async function getNicknames() {
-  return (await store.all()).map((c) => c.nickname);
+  return all().map((c) => c.nickname);
 }
 
 // Уникальное время создания: при совпадении миллисекунд сдвигаем на 1 мс
@@ -42,17 +34,14 @@ function uniqueTimestamp(list) {
 
 // Создание: дубликат (тот же автор и та же тема) не допускается
 function create(data) {
-  return store.transact((list) => {
-    const t = data.title.toLowerCase();
-    if (list.some((c) => c.ownerId === data.ownerId && c.title.toLowerCase() === t)) {
-      return { result: { duplicate: true } };
-    }
-    const id = list.reduce((max, c) => Math.max(max, c.id), 0) + 1;
-    const item = { id, ...data, status: 'new', createdAt: uniqueTimestamp(list) };
-    return { records: [...list, item], result: { item } };
-  });
+  const list = all();
+  if (list.some(c => c.ownerId === data.ownerId && c.title.toLowerCase() === data.title.toLowerCase())) {
+    return { duplicate: true };
+  }
+  const record = store.create('consultations', {
+    topicId: topicIdFor(data.category), title: data.title, status: 'open',
+  }, { ...data, createdAt: uniqueTimestamp(list) });
+  return { item: viewRecord(record) };
 }
-
-store.init();
 
 module.exports = { getAll, getByOwner, getById, getNicknames, create };
