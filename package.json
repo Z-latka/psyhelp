@@ -1,11 +1,11 @@
 {
-  "name": "psyhelp-pz21",
+  "name": "psyhelp-pz22",
   "version": "1.0.0",
   "description": "ПЗ №1. Middleware и шаблонизаторы (EJS). Сервис психологической поддержки: анонимные консультации и тесты",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node server.js"
   },
   "engines": {
     "node": ">=18"

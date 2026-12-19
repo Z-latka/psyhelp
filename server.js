@@ -9,6 +9,7 @@ const { authenticate } = require('./middleware/auth');
 const viewLocals = require('./middleware/viewLocals');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandlers');
 const routes = require('./routes');
+const apiRouter = require('./routes/api');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -27,6 +28,7 @@ app.use(viewLocals);
 
 // Логирование запросов в консоль и в файл logs/requests.log
 app.use(logger);
+app.use('/api/v1', apiRouter);
 
 // Разбор тела формы: ограничение размера и числа полей (защита от вставки огромных данных)
 const bodyLimit = `${limits.request.bodyLimitKb}kb`;

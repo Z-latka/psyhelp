@@ -1,0 +1,860 @@
+{
+  "info": {
+    "name": "Тихая гавань — ПЗ 2 REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST topics",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/topics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Учёба\",\n  \"description\": \"Поддержка в период сессии\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Identifier and Location\", () => { const id = pm.response.json().id; pm.expect(id).to.be.a(\"number\"); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v1/topics/\" + id); pm.collectionVariables.set(\"topicId\", id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET topics list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().some(item => item.id === Number(pm.collectionVariables.get(\"topicId\")))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET topics detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().id === Number(pm.collectionVariables.get(\"topicId\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT topics",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Учёба и работа\",\n  \"description\": \"Поддержка в период сессии\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().name).to.eql(\"Учёба и работа\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().description).to.eql(\"Поддержка в период сессии\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH topics",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Поддержка перед экзаменами\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().name).to.eql(\"Учёба и работа\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().description).to.eql(\"Поддержка перед экзаменами\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST consultations",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/consultations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topicId\": {{topicId}},\n  \"title\": \"Волнение перед экзаменом\",\n  \"status\": \"open\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Identifier and Location\", () => { const id = pm.response.json().id; pm.expect(id).to.be.a(\"number\"); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v1/consultations/\" + id); pm.collectionVariables.set(\"consultationId\", id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET consultations list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/consultations",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().some(item => item.id === Number(pm.collectionVariables.get(\"consultationId\")))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET consultations detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().id === Number(pm.collectionVariables.get(\"consultationId\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT consultations",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topicId\": {{topicId}},\n  \"title\": \"Волнение перед экзаменом\",\n  \"status\": \"scheduled\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().title).to.eql(\"Волнение перед экзаменом\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().status).to.eql(\"scheduled\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH consultations",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"closed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().title).to.eql(\"Волнение перед экзаменом\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().status).to.eql(\"closed\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST notes",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/notes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"consultationId\": {{consultationId}},\n  \"text\": \"Обсудить расписание подготовки\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Identifier and Location\", () => { const id = pm.response.json().id; pm.expect(id).to.be.a(\"number\"); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v1/notes/\" + id); pm.collectionVariables.set(\"noteId\", id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET notes list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().some(item => item.id === Number(pm.collectionVariables.get(\"noteId\")))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET notes detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/notes/{{noteId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().id === Number(pm.collectionVariables.get(\"noteId\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT notes",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/notes/{{noteId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"consultationId\": {{consultationId}},\n  \"text\": \"Составить план подготовки\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().text).to.eql(\"Составить план подготовки\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH notes",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/notes/{{noteId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Уточнить сроки подготовки\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().text).to.eql(\"Уточнить сроки подготовки\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET consultations by topic",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics/{{topicId}}/consultations",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().some(item => item.id === Number(pm.collectionVariables.get(\"consultationId\")))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET notes by consultation",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}/notes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected response data\", () => pm.expect(pm.response.json().some(item => item.id === Number(pm.collectionVariables.get(\"noteId\")))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 missing token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHORIZED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 missing field",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/topics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Учёба\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 string instead of numeric ID",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/consultations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topicId\": \"1\",\n  \"title\": \"Волнение перед экзаменом\",\n  \"status\": \"open\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 incomplete PUT",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Учёба\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 invalid ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics/0",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_ID\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 malformed JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/topics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"BAD_REQUEST\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 missing parent",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/consultations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topicId\": 9007199254740991,\n  \"title\": \"Волнение перед экзаменом\",\n  \"status\": \"open\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"REFERENCE_NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 missing route",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/unknown",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "415 wrong media type",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/topics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "name=Study"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"UNSUPPORTED_MEDIA_TYPE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 linked records",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"HAS_DEPENDENTS\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE notes",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/notes/{{noteId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No response body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET removed notes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/notes/{{noteId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE consultations",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No response body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET removed consultations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/consultations/{{consultationId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE topics",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"No response body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET removed topics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/topics/{{topicId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
