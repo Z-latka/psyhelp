@@ -63,6 +63,9 @@ exports.login = async (req, res) => {
   loginLimiter.reset(req.ip);
   sessions.destroy(req.sessionToken);
   res.cookie(sessions.SESSION_COOKIE, sessions.create(user), cookieOptions);
+  if (req.get('Accept') === 'application/json') {
+    return res.set('Cache-Control', 'no-store').json({ nickname: user.nickname });
+  }
   res.redirect(safeNext(req.body.next));
 };
 
