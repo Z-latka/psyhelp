@@ -21,7 +21,15 @@ function parseCookies(header = '') {
 // Middleware авторизации: по cookie сессии определяет пользователя.
 // Нет сессии (или она подделана/истекла) — req.user = { name: 'Гость' }
 function authenticate(req, res, next) {
-  const token = parseCookies(req.headers.cookie)[sessions.SESSION_COOKIE];
+  let token = parseCookies(req.headers.cookie)[sessions.SESSION_COOKIE];
+  // Учебный вход доступен только локально и создаёт отдельную сессию.
+  if (process.env.PSYHELP_DEMO === '1' && req.method === 'GET'
+      && req.query.auth === '1' && !sessions.get(token)
+      && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
+    const id = 'demo-' + require('node:crypto').randomUUID();
+    token = sessions.create({ id, nickname: 'Демо' });
+    res.cookie(sessions.SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax' });
+  }
   const session = sessions.get(token);
 
   req.sessionToken = session ? token : null;
