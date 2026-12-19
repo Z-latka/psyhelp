@@ -42,8 +42,11 @@ app.use(express.json({ limit: bodyLimit }));
 app.use('/', routes);
 
 // Прямое открытие клиентских маршрутов и обновление страницы.
-app.get(['/', '/catalog', '/catalog/*', '/login', '/dashboard', '/about', '/unknown', '/state-demo', '/plan'],
-  (req, res) => res.sendFile(path.join(client, 'index.html')));
+app.get('*', (req, res, next) => {
+  if (!req.accepts('html') || /^\/(item|tests|api|assets)(\/|$)/.test(req.path)) return next();
+  const known = /^\/(catalog(\/[^/]+)?|login|dashboard|about|plan|state-demo)?\/?$/i.test(req.path);
+  res.status(known ? 200 : 404).sendFile(path.join(client, 'index.html'));
+});
 
 // Обработка ошибок: 404 и 500 строго после всех маршрутов
 app.use(notFoundHandler);

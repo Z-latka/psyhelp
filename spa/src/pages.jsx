@@ -1,5 +1,5 @@
 import { Requests } from './Requests';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './auth';
 import { getDirections } from './directions';
@@ -118,6 +118,26 @@ export function Login() {
   const en = usePreferences().language === 'en';
   const { nickname } = useAuth();
   const navigate = useNavigate();
+  const { setNickname } = useAuth();
+  const [error, setError] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    const body = new URLSearchParams(new FormData(event.currentTarget));
+    try {
+      const response = await fetch('/login', {
+        method: 'POST', headers: { Accept: 'application/json' }, body,
+      });
+      if (response.status === 422) {
+        setError(en ? 'Check your nickname and code.' : 'Проверьте псевдоним и код.');
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const session = await response.json();
+      setNickname(session.nickname);
+    } catch {
+      setError(en ? 'Please try again later.' : 'Вход временно недоступен. Повторите позже.');
+    }
+  }
   useTitle(en ? 'Sign in' : 'Вход');
   useEffect(() => {
     if (nickname) navigate('/dashboard', { replace: true });
@@ -126,7 +146,8 @@ export function Login() {
   return (
     <section className="surface auth-panel">
       <h1>{en ? 'Sign in' : 'Вход в кабинет'}</h1>
-      <form method="post" action="/login">
+      <form method="post" action="/login" onSubmit={submit}>
+          {error && <p role="alert">{error}</p>}
         <input type="hidden" name="next" value="/dashboard" />
         <label htmlFor="nickname">{en ? 'Nickname' : 'Псевдоним'}</label>
         <input id="nickname" name="nickname" autoComplete="username" required maxLength={30} />

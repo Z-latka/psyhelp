@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   if (nickname === null) return <p role="status">Загрузка…</p>;
-  return <AuthContext.Provider value={{ nickname }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ nickname, setNickname }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
