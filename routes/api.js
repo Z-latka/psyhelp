@@ -2,13 +2,12 @@ const express = require('express');
 const { timingSafeEqual } = require('node:crypto');
 const resources = require('../config/apiResources');
 const createApiController = require('../controllers/apiController');
-const createApiStore = require('../models/apiStore');
+const { store } = require('../models/apiStore');
 const { ApiError, apiNotFound, apiErrorHandler } = require('../utils/ApiError');
 const { request } = require('../config/limits');
 const { requireRequestLog } = require('../middleware/logger');
 
 const router = express.Router();
-const store = createApiStore();
 const token = Buffer.from(process.env.PSYHELP_API_TOKEN || '', 'utf8');
 
 router.use((req, res, next) => {

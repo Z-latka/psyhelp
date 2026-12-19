@@ -3,20 +3,21 @@
 <a class="back" href="/">← Ко всем обращениям</a>
 
 <% if (created) { %>
-  <div class="alert alert-success">Обращение успешно создано и сохранено в файл.</div>
+  <div class="alert alert-success">Обращение успешно создано.</div>
 <% } %>
 
 <%# Детальная информация об обращении %>
 <article class="detail">
   <div class="card-top">
     <span class="tag tag-<%= item.category %>"><%= categoryLabel(item.category) %></span>
-    <span class="status"><%= isOwner ? 'Ваше обращение · ' : '' %>Статус: ожидает специалиста</span>
+    <span class="status"><%= isOwner ? 'Ваше обращение · ' : '' %>Статус: <%= ({open: 'ожидает специалиста', scheduled: 'встреча назначена', closed: 'закрыто'})[item.status] %></span>
   </div>
   <h1><%= item.title %></h1>
 
   <dl class="detail-grid">
     <div><dt>Номер обращения</dt><dd>#<%= item.id %></dd></div>
     <div><dt>Псевдоним</dt><dd><%= item.nickname %></dd></div>
+    <% if (item.format) { %>
     <div><dt>Возраст</dt><dd><%= item.age %></dd></div>
     <div><dt>Формат</dt><dd><%= formatLabel(item.format) %></dd></div>
     <div><dt>Длительность</dt><dd><%= item.duration %> мин</dd></div>
@@ -29,11 +30,13 @@
       <% if (isOwner) { %><%= item.contactEmail || 'не указана (полная анонимность)' %>
       <% } else { %><%= item.contactEmail ? 'указана (видна только автору)' : 'не указана' %><% } %>
     </dd></div>
+    <% } %>
     <div><dt>Время создания</dt><dd class="mono"><%= formatDate(item.createdAt) %></dd></div>
   </dl>
 
-  <h2>Описание ситуации</h2>
+  <% if (item.description) { %><h2>Описание ситуации</h2>
   <p class="description"><%= item.description %></p>
+  <% } %>
 </article>
 
 <%- include('partials/footer') %>
