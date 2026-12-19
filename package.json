@@ -1,7 +1,7 @@
 {
   "name": "psyhelp-pz22",
   "version": "1.0.0",
-  "description": "ПЗ №1. Middleware и шаблонизаторы (EJS). Сервис психологической поддержки: анонимные консультации и тесты",
+  "description": "ПЗ №2. REST API сервиса «Тихая гавань»",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
