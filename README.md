@@ -103,16 +103,7 @@ public/              CSS и JS
 data/                consultations.json, users.json, tests.js
 ```
 
-## Ветка pz21 (независимая от других веток)
-
-```bash
-git checkout --orphan pz21
-git rm -rf --cached . && git clean -fdx   # очистить индекс и рабочую папку от файлов других веток
-# скопировать файлы проекта в папку репозитория
-git add . && git commit -m "ПЗ1: middleware и шаблонизатор EJS"
-git push -u origin pz21
-```
-
 ## Учебный вход
 
 Для локальной демонстрации в PowerShell задайте `$env:PSYHELP_DEMO='1'` перед запуском и откройте `http://localhost:3000/add?auth=1`. Создаётся новая тестовая сессия без доступа к чужим личным данным. По умолчанию нужен псевдоним и код. После отправки формы открывается главная страница.
+
