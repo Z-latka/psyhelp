@@ -83,7 +83,7 @@ exports.create = async (req, res) => {
     return renderForm(res, { values: result.values, errors: result.errors }, 422);
   }
 
-  const { item, duplicate } = await Consultation.create({
+  const { duplicate } = await Consultation.create({
     ...result.data, ownerId: req.user.id, nickname: req.user.name,
   });
   if (duplicate) {
@@ -92,5 +92,5 @@ exports.create = async (req, res) => {
       errors: { title: 'У вас уже есть обращение с такой темой.' },
     }, 422);
   }
-  res.redirect(`/item/${item.id}?created=1`);
+  res.redirect('/');
 };
