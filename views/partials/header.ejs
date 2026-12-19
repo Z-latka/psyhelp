@@ -12,7 +12,8 @@
   <div class="container header-inner">
     <a class="logo" href="/">Тихая гавань<span>анонимная психологическая поддержка</span></a>
     <nav class="nav">
-      <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Обращения</a>
+      <a href="/catalog">Каталог</a>
+      <a href="/consultations" class="<%= currentPath === '/consultations' ? 'active' : '' %>">Обращения</a>
       <a href="/add" class="<%= currentPath === '/add' ? 'active' : '' %>">Новое обращение</a>
       <% if (user.isAuth) { %><a href="/my" class="<%= currentPath === '/my' ? 'active' : '' %>">Мои обращения</a><% } %>
       <a href="/tests" class="<%= currentPath.startsWith('/tests') ? 'active' : '' %>">Тесты</a>

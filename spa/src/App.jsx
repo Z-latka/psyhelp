@@ -1,28 +1,20 @@
-import { startTransition, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
-  Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate,
+  Link, NavLink, Navigate, Outlet, Route, Routes, useLocation,
 } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Home, Catalog, Details, About, Login, Dashboard, NotFound } from './pages';
 
 function Layout() {
-  const { nickname, signOut } = useAuth();
+  const { nickname } = useAuth();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const en = false;
   const content = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     content.current?.focus({ preventScroll: true });
   }, [pathname]);
-
-  function leave() {
-    // Меняем сессию и маршрут вместе, чтобы защита кабинета не перебила выход.
-    startTransition(() => {
-      signOut();
-      navigate('/', { replace: true });
-    });
-  }
 
   return (
     <div className="shell">
@@ -35,12 +27,14 @@ function Layout() {
           <nav aria-label="Основная навигация">
             <NavLink to="/" end>Главная</NavLink>
             <NavLink to="/catalog">Каталог</NavLink>
+            <a href="/consultations">{en ? 'Requests' : 'Обращения'}</a>
+            <a href="/tests">{en ? 'Tests' : 'Тесты'}</a>
             <NavLink to="/about">О проекте</NavLink>
             <NavLink to="/dashboard">Кабинет</NavLink>
           </nav>
           <div className="account">
             {nickname ? (
-              <button className="button secondary" onClick={leave}>Выйти</button>
+              <a className="button secondary" href="/logout">Выйти</a>
             ) : (
               <NavLink className="button secondary" to="/login">Войти</NavLink>
             )}

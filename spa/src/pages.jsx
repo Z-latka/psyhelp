@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Requests } from './Requests';
+import { useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './auth';
 import { directions } from './directions';
 
@@ -25,6 +26,7 @@ function DirectionCards({ heading: Heading = 'h2' }) {
 }
 
 export function Home() {
+  const en = false;
   useTitle('Главная');
   return (
     <>
@@ -39,6 +41,7 @@ export function Home() {
           <span className="water one" /><span className="water two" /><span className="water three" />
         </div>
       </section>
+      <Requests english={en} />
       <section className="home-catalog">
         <h2>Направления</h2>
         <DirectionCards heading="h3" />
@@ -61,6 +64,7 @@ export function Catalog() {
 }
 
 export function Details() {
+  const en = false;
   const { id } = useParams();
   const direction = directions.find((item) => item.id === id);
   useTitle(direction?.title || 'Направление не найдено');
@@ -77,6 +81,7 @@ export function Details() {
         <h2>Темы для обсуждения</h2>
         <ul className="topics">{direction.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
       </div>
+      <Requests direction={id} english={en} />
     </section>
   );
 }
@@ -89,7 +94,7 @@ export function About() {
         <h1>О проекте</h1>
         <p>«Тихая гавань» — учебный проект о психологической поддержке. Каталог знакомит с темами, которые могут стать отправной точкой для разговора.</p>
         <h2>Что доступно в приложении</h2>
-        <p>Карточки направлений открываются из каталога. Для входа в учебный кабинет достаточно псевдонима. Приложение хранит его в текущей вкладке браузера.</p>
+        <p>Выберите направление, прочитайте обращения или создайте своё. Для входа нужны псевдоним и код доступа.</p>
         <Link className="button primary" to="/catalog">Посмотреть направления</Link>
       </div>
     </section>
@@ -97,42 +102,32 @@ export function About() {
 }
 
 export function Login() {
-  useTitle('Вход');
-  const { nickname, signIn } = useAuth();
-  const [value, setValue] = useState('');
-  const [error, setError] = useState('');
-  const { state } = useLocation();
+  const en = false;
+  const { nickname } = useAuth();
   const navigate = useNavigate();
-  const fromDashboard = state?.from === '/dashboard';
-
-  if (nickname) return <Navigate to="/dashboard" replace />;
-
-  function submit(event) {
-    event.preventDefault();
-    if (!signIn(value)) {
-      setError('Введи псевдоним.');
-      return;
-    }
-    navigate('/dashboard', { replace: true });
-  }
+  useTitle(en ? 'Sign in' : 'Вход');
+  useEffect(() => {
+    if (nickname) navigate('/dashboard', { replace: true });
+  }, [nickname, navigate]);
 
   return (
     <section className="surface auth-panel">
-      <h1>Вход в кабинет</h1>
-      <p>{fromDashboard ? 'Введи псевдоним, чтобы открыть личный кабинет.' : 'Для учебного входа достаточно псевдонима.'}</p>
-      <form onSubmit={submit}>
-        <label htmlFor="nickname">Псевдоним</label>
-        <input id="nickname" autoComplete="off" maxLength={40} value={value}
-          aria-invalid={Boolean(error)} aria-describedby={error ? 'nickname-error' : undefined}
-          onChange={(event) => { setValue(event.target.value); setError(''); }} />
-        {error && <p className="error" id="nickname-error" role="alert">{error}</p>}
-        <button className="button primary">Войти</button>
+      <h1>{en ? 'Sign in' : 'Вход в кабинет'}</h1>
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="/dashboard" />
+        <label htmlFor="nickname">{en ? 'Nickname' : 'Псевдоним'}</label>
+        <input id="nickname" name="nickname" autoComplete="username" required maxLength={30} />
+        <label htmlFor="code">{en ? 'Access code' : 'Код доступа'}</label>
+        <input id="code" name="code" type="password" autoComplete="current-password" required maxLength={9} />
+        <button className="button primary">{en ? 'Sign in' : 'Войти'}</button>
+        <a href="/account?next=/dashboard">{en ? 'Register' : 'Получить псевдоним и код'}</a>
       </form>
     </section>
   );
 }
 
 export function Dashboard() {
+  const en = false;
   useTitle('Личный кабинет');
   const { nickname } = useAuth();
   return (
@@ -140,9 +135,9 @@ export function Dashboard() {
       <div className="surface detail">
         <h1>Личный кабинет</h1>
         <p>Привет, <strong>{nickname}</strong>!</p>
-        <p>Ты вошёл в учебный кабинет. Псевдоним сохранится при обновлении страницы в этой вкладке.</p>
         <Link className="button primary" to="/catalog">Перейти в каталог</Link>
       </div>
+      <Requests mine english={en} />
     </section>
   );
 }

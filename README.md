@@ -2,17 +2,20 @@
 
 В ветке **pz23** есть одностраничное приложение на React и React Router v6. Оно находится в папке `spa/`.
 
-## Запуск React-приложения
+## Запуск единого сайта
 
-Нужен Node.js 20.19+ из ветки 20 или Node.js 22.12 и новее. Из корня репозитория:
+Node.js 22.12+ из корня проекта в PowerShell
 
 ```powershell
-cd spa
 npm ci
+npm --prefix spa ci
+$env:PSYHELP_API_TOKEN = 'replace-with-a-private-token'
 npm run dev
 ```
 
-Откройте `http://127.0.0.1:5173`. Для проверки личного кабинета откройте `/dashboard` и введите любой непустой учебный псевдоним. После входа состояние хранится в `sessionStorage` текущей вкладки. Это имитация входа для лабораторной работы.
+Откройте http://localhost:3000. Express отдаёт собранный React, страницы EJS и REST API на одном порту. После правок React перезапустите команду. Вход по псевдониму и коду общий. При первом входе выберите «Получить псевдоним и код». Сохраните код.
+
+Откройте /catalog/study, создайте обращение и проверьте его в /dashboard. В Postman измените status на scheduled через PATCH /api/v1/consultations/:id и обновите кабинет. Список с фильтрами доступен в /consultations, тесты в /tests.
 
 | Адрес | Страница |
 | --- | --- |
@@ -24,25 +27,7 @@ npm run dev
 | `/dashboard` | Защищённый личный кабинет |
 | `/unknown` | Страница 404 |
 
-Команда `npm run build` создаёт сборку в `spa/dist/`. Для проверки сборки из папки `spa` используйте `npm run preview`. При публикации на статическом сервере настройте возврат `index.html` для адресов страниц, чтобы прямой вход по вложенному адресу работал с `BrowserRouter`.
-
-## Express и REST API из ПЗ №2
-
-Учебное приложение на Express и EJS. В ветке **pz22** добавлен REST API для направлений консультаций, обращений и заметок.
-
-### Запуск Express
-
-Нужен Node.js 18 или новее. Из корня репозитория в PowerShell:
-
-~~~powershell
-npm ci
-$env:PSYHELP_API_TOKEN = 'replace-with-a-private-token'
-npm run dev
-~~~
-
-Для Bash или Zsh используйте `export PSYHELP_API_TOKEN='replace-with-a-private-token'` перед запуском. API доступен по адресу `http://localhost:3000/api/v1`. Учебный интерфейс сайта доступен по адресу `http://localhost:3000/`. Если токен не задан, API возвращает `401`, а веб-интерфейс остаётся доступен.
-
-### Документация и проверка REST API
+## Документация и проверка REST API
 
 - [API.md](API.md) — эндпоинты, схемы полей, примеры запросов и ответов, ошибки.
 - [Коллекция Postman](postman/pz22.postman_collection.json) — последовательный прогон CRUD и проверка ошибок.
